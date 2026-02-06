@@ -1,0 +1,30 @@
+services:
+  db:
+    image: mariadb:latest
+    container_name: servidor-db
+    environment:
+      MARIADB_ROOT_PASSWORD: pass123
+      MARIADB_DATABASE: mi_base_de_datos
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - mi_red_web
+
+  web:
+    image: php:8.2-apache
+    container_name: servidor-web
+    ports:
+      - "80:80"
+    volumes:
+      - ./html:/var/www/html/
+    networks:
+      - mi_red_web
+    # Instalamos la extensión necesaria para hablar con MariaDB
+    command: sh -c "docker-php-ext-install mysqli && apache2-foreground"
+
+networks:
+  mi_red_web:
+    driver: bridge
+
+volumes:
+  mariadb_data:
